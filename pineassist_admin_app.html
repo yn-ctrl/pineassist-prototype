@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PineAssist – MAO Admin App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0F2C4A;
+    --navy-mid: #1A3F63;
+    --navy-light: #2B5C8A;
+    --blue: #3B82F6;
+    --blue-pale: #DBEAFE;
+    --gold: #F59E0B;
+    --gold-pale: #FEF3C7;
+    --red: #EF4444;
+    --red-pale: #FEE2E2;
+    --green: #10B981;
+    --green-pale: #D1FAE5;
+    --white: #F8FAFC;
+    --text: #0F2C4A;
+    --muted: #64748B;
+    --card: #FFFFFF;
+    --border: #E2E8F0;
+    --radius: 18px;
+    --shadow: 0 4px 20px rgba(15,44,74,0.10);
+    --shadow-lg: 0 8px 32px rgba(15,44,74,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #E8EDF3;
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 24px;
+    flex-wrap: wrap;
+    min-height: 100vh;
+  }
+
+  .screen-wrapper {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+  }
+  .screen-label {
+    font-size: 12px; font-weight: 700;
+    color: var(--navy); text-transform: uppercase;
+    letter-spacing: 1.5px;
+    background: #DBEAFE;
+    padding: 6px 16px; border-radius: 20px;
+  }
+
+  .phone {
+    width: 360px; min-height: 720px;
+    background: var(--white);
+    border-radius: 44px;
+    box-shadow: 0 20px 60px rgba(15,44,74,0.20), 0 2px 8px rgba(0,0,0,0.05);
+    overflow: hidden;
+    position: relative;
+    border: 3px solid rgba(15,44,74,0.10);
+    display: flex; flex-direction: column;
+  }
+
+  .status-bar {
+    background: var(--navy);
+    padding: 10px 24px 6px;
+    display: flex; justify-content: space-between;
+    align-items: center; color: white;
+    font-size: 11px; font-weight: 600;
+  }
+  .status-bar .time { font-size: 13px; font-weight: 700; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 0 20px 20px; color: white;
+  }
+  .header-top {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 14px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--gold);
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; letter-spacing: -0.3px;
+  }
+  .logo-sub {
+    font-size: 10px; font-weight: 600;
+    background: var(--gold); color: var(--navy);
+    padding: 2px 8px; border-radius: 6px;
+    margin-left: 4px; display: inline-block;
+  }
+  .avatar-btn {
+    width: 38px; height: 38px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .admin-greeting { font-size: 12px; opacity: 0.7; margin-bottom: 2px; }
+  .admin-name { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 10px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .stat-num { font-size: 22px; font-weight: 800; }
+  .stat-label { font-size: 10px; opacity: 0.7; font-weight: 500; line-height: 1.3; margin-top: 2px; }
+  .stat-box .badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 6px; margin-top: 4px;
+  }
+  .stat-box.urgent .badge { background: var(--red); color: white; }
+  .stat-box.good .badge { background: var(--green); color: white; }
+  .stat-box.info .badge { background: var(--blue); color: white; }
+
+  /* BODY */
+  .body {
+    flex: 1; padding: 16px;
+    overflow-y: auto; display: flex;
+    flex-direction: column; gap: 14px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1.2px; margin-bottom: 2px;
+  }
+
+  /* CLAIM LIST ITEMS */
+  .claim-item {
+    background: white; border-radius: 16px;
+    padding: 14px; box-shadow: var(--shadow);
+    display: flex; gap: 12px; align-items: flex-start;
+    cursor: pointer; border: 1.5px solid transparent;
+    transition: border-color 0.15s;
+  }
+  .claim-item:hover { border-color: var(--blue); }
+  .claim-item + .claim-item { margin-top: 10px; }
+
+  .priority-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    margin-top: 4px; flex-shrink: 0;
+  }
+  .priority-dot.urgent { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
+  .priority-dot.normal { background: var(--blue); }
+  .priority-dot.approved { background: var(--green); }
+
+  .claim-info { flex: 1; }
+  .claim-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+  .claim-id { font-size: 13px; font-weight: 700; color: var(--text); }
+  .claim-date { font-size: 10px; color: var(--muted); }
+  .claim-farmer { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .claim-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 10px; font-weight: 700;
+    padding: 3px 9px; border-radius: 8px;
+  }
+  .chip.calamity { background: #FEE2E2; color: #B91C1C; }
+  .chip.damage { background: var(--gold-pale); color: #92400E; }
+  .chip.status-pending { background: #F1F5F9; color: var(--muted); }
+  .chip.status-review { background: var(--blue-pale); color: #1D4ED8; }
+  .chip.status-approved { background: var(--green-pale); color: #065F46; }
+  .chip.status-rejected { background: var(--red-pale); color: #B91C1C; }
+
+  .claim-arrow {
+    font-size: 16px; color: var(--muted); flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .action-btn {
+    background: white; border-radius: 14px;
+    padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    align-items: flex-start; gap: 6px;
+    cursor: pointer; border: 1.5px solid var(--border);
+  }
+  .action-btn .btn-icon { font-size: 24px; }
+  .action-btn .btn-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .action-btn .btn-desc { font-size: 10px; color: var(--muted); line-height: 1.3; }
+  .action-btn.blue-btn { background: var(--navy); border-color: var(--navy); }
+  .action-btn.blue-btn .btn-title,
+  .action-btn.blue-btn .btn-desc { color: white; }
+  .action-btn.blue-btn .btn-desc { opacity: 0.7; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    background: white; border-top: 1.5px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 10px 0 16px;
+  }
+  .nav-item {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px; cursor: pointer;
+  }
+  .nav-icon {
+    width: 40px; height: 40px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .nav-icon.active { background: var(--blue-pale); }
+  .nav-label { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .nav-item.active .nav-label { color: var(--navy); }
+
+  /* CLAIM DETAIL */
+  .page-header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 12px 20px 16px; color: white;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; opacity: 0.8;
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .page-header h2 { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+  .page-header p { font-size: 11px; opacity: 0.7; }
+
+  .info-card {
+    background: white; border-radius: 16px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .info-section-title {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid var(--border);
+    background: #F8FAFC;
+  }
+  .info-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 10px 14px;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .info-val { font-size: 13px; font-weight: 700; color: var(--text); }
+  .info-val.flagged { color: var(--red); }
+  .info-val.ok { color: var(--green); }
+
+  .map-preview {
+    background: linear-gradient(135deg, #BFDBFE, #DBEAFE);
+    border-radius: 14px; height: 100px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 12px;
+    position: relative; overflow: hidden;
+  }
+  .map-pin {
+    position: absolute; font-size: 28px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  .map-label {
+    position: absolute; bottom: 8px; left: 10px;
+    background: white; padding: 3px 8px;
+    border-radius: 8px; font-size: 10px;
+    font-weight: 700; color: var(--text);
+    box-shadow: var(--shadow);
+  }
+
+  .photo-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin: 12px;
+  }
+  .photo-thumb {
+    aspect-ratio: 1; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .photo-thumb:nth-child(1) { background: linear-gradient(135deg, #C8E6D0, #A8D5BA); }
+  .photo-thumb:nth-child(2) { background: linear-gradient(135deg, #FED7AA, #FDBA74); }
+  .photo-thumb:nth-child(3) { background: linear-gradient(135deg, #BFDBFE, #93C5FD); }
+
+  .decision-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .decision-btn {
+    border: none; border-radius: 14px;
+    padding: 16px; font-size: 14px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .decision-btn.approve { background: var(--green); color: white; }
+  .decision-btn.reject { background: var(--red); color: white; }
+
+  .ardana-btn {
+    background: var(--gold); color: var(--navy);
+    border: none; border-radius: 14px;
+    padding: 14px; font-size: 14px; font-weight: 700;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+    width: 100%; display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+
+  /* REPORTS */
+  .report-card {
+    background: white; border-radius: 16px;
+    padding: 14px; box-shadow: var(--shadow);
+  }
+  .report-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .report-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .report-period { font-size: 11px; color: var(--muted); }
+  .report-export { background: var(--navy); color: white; border: none; border-radius: 9px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; color: var(--muted); font-weight: 600; width: 55px; text-align: right; flex-shrink: 0; }
+  .bar-track { flex: 1; background: #F1F5F9; border-radius: 6px; height: 20px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; }
+  .bar-val { font-size: 10px; font-weight: 700; color: white; }
+
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .summary-box { background: #F8FAFC; border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
+  .summary-box .s-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .summary-box .s-val { font-size: 18px; font-weight: 800; color: var(--text); }
+  .summary-box .s-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .export-row { display: flex; gap: 10px; }
+  .export-btn {
+    flex: 1; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px;
+    background: white; font-size: 12px;
+    font-weight: 700; color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; display: flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .export-btn.primary { background: var(--navy); color: white; border-color: var(--navy); }
+
+  /* FARMERS LIST */
+  .farmer-item {
+    background: white; border-radius: 14px;
+    padding: 12px; box-shadow: var(--shadow);
+    display: flex; gap: 12px; align-items: center;
+  }
+  .farmer-item + .farmer-item { margin-top: 10px; }
+  .farmer-avatar {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--blue-pale); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .farmer-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .farmer-meta { font-size: 11px; color: var(--muted); }
+  .farmer-right { margin-left: auto; text-align: right; }
+  .farmer-claims { font-size: 12px; font-weight: 700; color: var(--navy); }
+  .farmer-status { font-size: 10px; color: var(--muted); }
+
+  .search-bar {
+    background: white; border-radius: 14px;
+    padding: 11px 14px; display: flex;
+    align-items: center; gap: 10px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .search-icon { font-size: 16px; color: var(--muted); }
+  .search-input {
+    border: none; outline: none; flex: 1;
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: transparent;
+  }
+  .search-input::placeholder { color: var(--muted); }
+
+  .alert-card {
+    background: var(--gold-pale); border-radius: 14px;
+    padding: 12px 14px; border: 1.5px solid #FCD34D;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert-title { font-size: 12px; font-weight: 700; color: #92400E; margin-bottom: 2px; }
+  .alert-text { font-size: 11px; color: #A16207; line-height: 1.4; }
+
+  @media (max-width: 420px) {
+    body { flex-direction: column; align-items: center; }
+    .phone { width: 100%; max-width: 380px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 1: ADMIN HOME DASHBOARD        -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">🏛️ Admin Dashboard</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">8:05 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="header">
+      <div class="header-top">
+        <div class="logo">
+          <div class="logo-icon">🍍</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="logo-text">PineAssist</span>
+              <span class="logo-sub">MAO</span>
+            </div>
+          </div>
+        </div>
+        <div class="avatar-btn">👩‍💼</div>
+      </div>
+      <div class="admin-greeting">Good morning, Officer</div>
+      <div class="admin-name">Maria Santos · MAO-Basud</div>
+      <div class="stats-row">
+        <div class="stat-box urgent">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Pending Claims</div>
+          <div class="badge">Action Needed</div>
+        </div>
+        <div class="stat-box good">
+          <div class="stat-num">37</div>
+          <div class="stat-label">Approved This Month</div>
+          <div class="badge">On Track</div>
+        </div>
+        <div class="stat-box info">
+          <div class="stat-num">5</div>
+          <div class="stat-label">ARDANA Scheduled</div>
+          <div class="badge">This Week</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="alert-card">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="alert-title">Urgent: Claims Awaiting Review</div>
+          <div class="alert-text">3 claims are past the 7-day SLA. Please review CLM-0082, CLM-0083, CLM-0085 immediately.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Quick Actions</div>
+        <div class="action-row">
+          <div class="action-btn blue-btn">
+            <div class="btn-icon">📋</div>
+            <div class="btn-title">Review Claims</div>
+            <div class="btn-desc">12 pending reports</div>
+          </div>
+          <div class="action-btn">
+            <div class="btn-icon">📊</div>
+            <div class="btn-title">Generate Report</div>
+            <div class="btn-desc">Export damage data</div>
+          </div>
+          <div class="action-btn">
+            <div class="btn-icon">👨‍🌾</div>
+            <div class="btn-title">Manage Farmers</div>
+            <div class="btn-desc">148 registered</div>
+          </div>
+          <div class="action-btn">
+            <div class="btn-icon">📢</div>
+            <div class="btn-title">Post Announcement</div>
+            <div class="btn-desc">Notify community</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Recent Claims</div>
+        <div class="claim-item">
+          <div class="priority-dot urgent"></div>
+          <div class="claim-info">
+            <div class="claim-header">
+              <div class="claim-id">CLM-2025-0085</div>
+              <div class="claim-date">Nov 14</div>
+            </div>
+            <div class="claim-farmer">👨‍🌾 Jose Reyes · Brgy. Camambugan</div>
+            <div class="claim-chips">
+              <div class="chip calamity">🌪 Typhoon</div>
+              <div class="chip damage">75% damage</div>
+              <div class="chip status-pending">Pending</div>
+            </div>
+          </div>
+          <div class="claim-arrow">›</div>
+        </div>
+        <div class="claim-item">
+          <div class="priority-dot normal"></div>
+          <div class="claim-info">
+            <div class="claim-header">
+              <div class="claim-id">CLM-2025-0084</div>
+              <div class="claim-date">Nov 12</div>
+            </div>
+            <div class="claim-farmer">👨‍🌾 Juan dela Cruz · Brgy. Tabgon</div>
+            <div class="claim-chips">
+              <div class="chip calamity">🌪 Typhoon</div>
+              <div class="chip damage">65% damage</div>
+              <div class="chip status-review">Under Review</div>
+            </div>
+          </div>
+          <div class="claim-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item active">
+        <div class="nav-icon active">🏠</div>
+        <div class="nav-label">Home</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📋</div>
+        <div class="nav-label">Claims</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📊</div>
+        <div class="nav-label">Reports</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👨‍🌾</div>
+        <div class="nav-label">Farmers</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 2: CLAIMS LIST                 -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">📋 Claims Queue</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">8:12 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="back-btn">← Back</div>
+      <h2>Claims for Review</h2>
+      <p>12 pending · 5 under review · 2 for PCIC</p>
+    </div>
+    <div class="body">
+      <div class="search-bar">
+        <div class="search-icon">🔍</div>
+        <input class="search-input" type="text" placeholder="Search by farmer name or claim ID...">
+      </div>
+
+      <div>
+        <div class="section-title" style="color: var(--red);">⚠️ Urgent – Action Needed</div>
+        <div class="claim-item" style="border-color: #FECACA;">
+          <div class="priority-dot urgent"></div>
+          <div class="claim-info">
+            <div class="claim-header">
+              <div class="claim-id">CLM-2025-0085</div>
+              <div class="claim-date">Nov 14 · 8 days</div>
+            </div>
+            <div class="claim-farmer">👨‍🌾 Jose Reyes · Brgy. Camambugan</div>
+            <div class="claim-chips">
+              <div class="chip calamity">🌪 Typhoon</div>
+              <div class="chip damage">75% · 2,400 hills</div>
+              <div class="chip status-pending">Pending</div>
+            </div>
+          </div>
+          <div class="claim-arrow">›</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">📂 Normal Queue</div>
+        <div class="claim-item">
+          <div class="priority-dot normal"></div>
+          <div class="claim-info">
+            <div class="claim-header">
+              <div class="claim-id">CLM-2025-0084</div>
+              <div class="claim-date">Nov 12</div>
+            </div>
+            <div class="claim-farmer">👨‍🌾 Juan dela Cruz · Brgy. Tabgon</div>
+            <div class="claim-chips">
+              <div class="chip calamity">🌪 Typhoon</div>
+              <div class="chip damage">65% · 1,200 hills</div>
+              <div class="chip status-review">Under Review</div>
+            </div>
+          </div>
+          <div class="claim-arrow">›</div>
+        </div>
+        <div class="claim-item" style="margin-top:10px;">
+          <div class="priority-dot approved"></div>
+          <div class="claim-info">
+            <div class="claim-header">
+              <div class="claim-id">CLM-2025-0083</div>
+              <div class="claim-date">Nov 10</div>
+            </div>
+            <div class="claim-farmer">👩‍🌾 Ana Flores · Brgy. Aldezar</div>
+            <div class="claim-chips">
+              <div class="chip calamity">🌊 Flood</div>
+              <div class="chip damage">40% · 800 hills</div>
+              <div class="chip status-approved">Approved → PCIC</div>
+            </div>
+          </div>
+          <div class="claim-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-label">Home</div>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">📋</div>
+        <div class="nav-label">Claims</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📊</div>
+        <div class="nav-label">Reports</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👨‍🌾</div>
+        <div class="nav-label">Farmers</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 3: CLAIM DETAIL + VALIDATION   -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">🔍 Claim Detail & ARDANA</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">8:20 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="back-btn">← Claims</div>
+      <h2>CLM-2025-0085</h2>
+      <p>Jose Reyes · Filed Nov 14, 2025</p>
+    </div>
+    <div class="body">
+      <div class="info-card">
+        <div class="info-section-title">📋 Damage Report Details</div>
+        <div class="info-row">
+          <div class="info-key">Calamity Type</div>
+          <div class="info-val">🌪 Typhoon Pepito</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Growth Stage</div>
+          <div class="info-val">Fruiting Stage</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Hills Affected</div>
+          <div class="info-val">2,400 hills</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Damage Reported</div>
+          <div class="info-val flagged">75% ⚠️</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Computed Value</div>
+          <div class="info-val">₱ 36,000 (est.)</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">ARDANA Status</div>
+          <div class="info-val" style="color: var(--gold);">⏳ Pending On-site</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-section-title">📍 GPS Location</div>
+        <div class="map-preview">
+          🗺️
+          <div class="map-pin">📍</div>
+          <div class="map-label">Brgy. Camambugan, Basud</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-section-title">📸 Photo Evidence (3 photos)</div>
+        <div class="photo-grid">
+          <div class="photo-thumb">🌾</div>
+          <div class="photo-thumb">💧</div>
+          <div class="photo-thumb">🍍</div>
+        </div>
+      </div>
+
+      <button class="ardana-btn">🔍 Conduct ARDANA Validation</button>
+
+      <div class="decision-row">
+        <button class="decision-btn approve">✅ Approve</button>
+        <button class="decision-btn reject">❌ Reject</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 4: ARDANA VALIDATION FORM      -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">📝 ARDANA Form</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">9:00 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="back-btn">← Claim Detail</div>
+      <h2>ARDANA Validation</h2>
+      <p>On-site assessment for CLM-2025-0085</p>
+    </div>
+    <div class="body">
+      <div class="alert-card" style="background: #DBEAFE; border-color: #93C5FD;">
+        <div class="alert-icon">ℹ️</div>
+        <div>
+          <div class="alert-title" style="color: #1D4ED8;">On-Site Visit Mode</div>
+          <div class="alert-text" style="color: #1E40AF;">You are currently at the farmer's location. Verify and adjust the reported values based on actual inspection.</div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-section-title">✏️ Adjust Validated Values</div>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <div class="section-title" style="margin-bottom: 6px;">Hills Actually Damaged</div>
+            <div style="background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--muted);">Reported: 2,400</span>
+              <span style="font-size: 18px; font-weight: 800; color: var(--navy);">2,280</span>
+            </div>
+          </div>
+          <div>
+            <div class="section-title" style="margin-bottom: 6px;">Validated Damage %</div>
+            <div style="background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--muted);">Reported: 75%</span>
+              <span style="font-size: 18px; font-weight: 800; color: var(--navy);">70%</span>
+            </div>
+          </div>
+          <div>
+            <div class="section-title" style="margin-bottom: 6px;">MAO Remarks</div>
+            <div style="background: #F8FAFC; border: 1.5px solid #93C5FD; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--text); min-height: 64px;">Damage consistent with typhoon. Slight overestimate on hills. Crown rot present on 15% of remaining plants.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-section-title">💰 Recomputed Indemnity</div>
+        <div class="info-row">
+          <div class="info-key">Validated Hills</div>
+          <div class="info-val">2,280</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Damage %</div>
+          <div class="info-val">70%</div>
+        </div>
+        <div class="info-row">
+          <div class="info-key">Computed Value</div>
+          <div class="info-val ok">₱ 31,920</div>
+        </div>
+      </div>
+
+      <button class="ardana-btn" style="background: var(--navy); color: white;">✅ Submit ARDANA & Forward to PCIC</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 5: REPORTS / ANALYTICS         -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">📊 Reports & Analytics</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">10:30 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="back-btn">← Back</div>
+      <h2>Damage Reports</h2>
+      <p>Consolidated data · November 2025</p>
+    </div>
+    <div class="body">
+      <div class="report-card">
+        <div class="report-header">
+          <div>
+            <div class="report-title">Claims by Calamity Type</div>
+            <div class="report-period">Nov 2025 · Basud, Cam. Norte</div>
+          </div>
+          <button class="report-export">Export</button>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-row">
+            <div class="bar-label">Typhoon</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 85%; background: linear-gradient(90deg, #1A3F63, #3B82F6);">
+                <span class="bar-val">28</span>
+              </div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Flood</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 45%; background: linear-gradient(90deg, #1D4ED8, #60A5FA);">
+                <span class="bar-val">15</span>
+              </div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Drought</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 25%; background: linear-gradient(90deg, #92400E, #F59E0B);">
+                <span class="bar-val">8</span>
+              </div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Pest</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 12%; background: linear-gradient(90deg, #065F46, #10B981);">
+                <span class="bar-val">4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="s-label">Total Claims</div>
+          <div class="s-val">55</div>
+          <div class="s-sub">This month</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Approved</div>
+          <div class="s-val" style="color: var(--green);">37</div>
+          <div class="s-sub">67% approval rate</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Total Damage</div>
+          <div class="s-val">₱1.2M</div>
+          <div class="s-sub">Computed value</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-label">Indemnity Out</div>
+          <div class="s-val" style="color: var(--navy);">₱840K</div>
+          <div class="s-sub">Via PCIC</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Export & Submit</div>
+        <div class="export-row">
+          <button class="export-btn">📄 PDF Report</button>
+          <button class="export-btn">📊 Excel</button>
+          <button class="export-btn primary">📤 Send to PCIC/DA</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-label">Home</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📋</div>
+        <div class="nav-label">Claims</div>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">📊</div>
+        <div class="nav-label">Reports</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👨‍🌾</div>
+        <div class="nav-label">Farmers</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!-- SCREEN 6: FARMERS MANAGEMENT          -->
+<!-- ══════════════════════════════════════ -->
+<div class="screen-wrapper">
+  <div class="screen-label">👨‍🌾 Farmer Management</div>
+  <div class="phone">
+    <div class="status-bar">
+      <span class="time">11:00 AM</span>
+      <div>📶 🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="back-btn">← Back</div>
+      <h2>Registered Farmers</h2>
+      <p>148 farmers · Basud, Camarines Norte</p>
+    </div>
+    <div class="body">
+      <div class="search-bar">
+        <div class="search-icon">🔍</div>
+        <input class="search-input" type="text" placeholder="Search farmer name or barangay...">
+      </div>
+
+      <div class="section-title">All Farmers</div>
+
+      <div class="farmer-item">
+        <div class="farmer-avatar">👨‍🌾</div>
+        <div>
+          <div class="farmer-name">Juan dela Cruz</div>
+          <div class="farmer-meta">Brgy. Tabgon · 2.5 ha · Member since 2022</div>
+        </div>
+        <div class="farmer-right">
+          <div class="farmer-claims">3 Claims</div>
+          <div class="farmer-status">✅ Active</div>
+        </div>
+      </div>
+
+      <div class="farmer-item">
+        <div class="farmer-avatar">👨‍🌾</div>
+        <div>
+          <div class="farmer-name">Jose Reyes</div>
+          <div class="farmer-meta">Brgy. Camambugan · 4.1 ha · Member since 2021</div>
+        </div>
+        <div class="farmer-right">
+          <div class="farmer-claims">5 Claims</div>
+          <div class="farmer-status" style="color: var(--red);">⚠️ Pending</div>
+        </div>
+      </div>
+
+      <div class="farmer-item">
+        <div class="farmer-avatar">👩‍🌾</div>
+        <div>
+          <div class="farmer-name">Ana Flores</div>
+          <div class="farmer-meta">Brgy. Aldezar · 1.8 ha · Member since 2023</div>
+        </div>
+        <div class="farmer-right">
+          <div class="farmer-claims">1 Claim</div>
+          <div class="farmer-status">✅ Active</div>
+        </div>
+      </div>
+
+      <div class="farmer-item">
+        <div class="farmer-avatar">👨‍🌾</div>
+        <div>
+          <div class="farmer-name">Ramon Villanueva</div>
+          <div class="farmer-meta">Brgy. Calangcawan · 3.2 ha · Member since 2020</div>
+        </div>
+        <div class="farmer-right">
+          <div class="farmer-claims">7 Claims</div>
+          <div class="farmer-status">✅ Active</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-label">Home</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📋</div>
+        <div class="nav-label">Claims</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">📊</div>
+        <div class="nav-label">Reports</div>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon active">👨‍🌾</div>
+        <div class="nav-label">Farmers</div>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
